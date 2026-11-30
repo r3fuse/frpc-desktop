@@ -52,17 +52,22 @@ listen("notification", (event) => {
     background-color: #f4f7fb;
     flex-direction: column;
     box-sizing: border-box;
+    overflow: hidden;
 }
 .main {
     flex: 1;
+    width: 100%;
+    min-height: 0;
     display: flex;
-    flex-direction: row;
+    overflow: hidden;
 }
+
 .view {
     flex: 1;
-    height: 94vh;
-}
-.side {
-    width: 16vw;
+    width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    box-sizing: border-box;
 }
 </style>

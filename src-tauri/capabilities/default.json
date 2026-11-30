@@ -1,19 +1,18 @@
 {
-  "$schema": "../gen/schemas/desktop-schema.json",
-  "identifier": "default",
-  "description": "Capability for the main window",
-  "windows": [
-    "main","config"
-  ],
-  "permissions": [
-    "core:default",
-    "opener:default",
-    "shell:default",
-    "core:event:allow-listen",
-    "core:window:default",
-    "core:window:allow-close",
-    "core:window:allow-minimize",
-    "core:window:allow-toggle-maximize",
-    "core:window:allow-start-dragging"
-  ]
+    "$schema": "../gen/schemas/desktop-schema.json",
+    "identifier": "default",
+    "description": "Capability for the main window",
+    "windows": ["main", "config"],
+    "permissions": [
+        "core:default",
+        "shell:default",
+        "core:event:allow-listen",
+        "core:window:default",
+        "core:window:allow-close",
+        "core:window:allow-minimize",
+        "core:window:allow-toggle-maximize",
+        "core:window:allow-start-dragging",
+        "opener:default",
+        "core:window:allow-hide"
+    ]
 }

@@ -1,7 +1,7 @@
 {
     "$schema": "https://schema.tauri.app/config/2",
     "productName": "frpc-desktop",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "identifier": "com.rec.frpc-desktop",
     "build": {
         "beforeDevCommand": "npm run dev",
@@ -12,8 +12,8 @@
     "app": {
         "windows": [
             {
-                "width": 1280,
-                "height": 800,
+                "width": 1060,
+                "height": 760,
                 "decorations": false,
                 "transparent": true
             }

@@ -2,8 +2,9 @@
 import { onMounted } from "vue";
 import { useConfigStore } from "@/store/configStore";
 import { useStatusStore } from "@/store/statusStore";
-import { getConfig } from "@/hooks/useTauri";
+import { checkAppAutoConnectIsEnanled, getConfig } from "@/hooks/useTauri";
 import { frpLogsListener } from "@/hooks/useTauri";
+import { startFRPChain } from "./hooks/chains";
 
 const configStore = useConfigStore();
 const statusStore = useStatusStore();
@@ -17,12 +18,20 @@ async function init_configstroe(): Promise<void> {
     configStore.set_config(data);
 }
 
+async function init_app() {
+    const is_enabled = await checkAppAutoConnectIsEnanled();
+    if (is_enabled) {
+        await startFRPChain();
+    }
+}
+
 function stripAnsi(str: string) {
     return str.replace(/\x1B\[[0-9;]*[mK]/g, "");
 }
 
 onMounted(async () => {
     await init_configstroe();
+    await init_app();
     frpLogsListener((event) => {
         console.log("原始负载" + event.payload);
         let tempStr = stripAnsi(event.payload as string);
@@ -49,6 +58,8 @@ onMounted(async () => {
     display: flex;
     overflow: hidden;
     border-radius: 0.6rem;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
 }
 .view {
     flex: 1;

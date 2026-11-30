@@ -4,23 +4,23 @@ import { useStatusStore } from "@/store/statusStore";
 
 const statusStore = useStatusStore();
 
-const status = ref("noWork");
+const status = ref("#ccc");
 
 watch(
     () => statusStore.frpcStatus,
     () => {
         switch (statusStore.frpcStatus) {
             case 0:
-                status.value = "noWork";
+                status.value = "#ccc";
                 break;
             case 1:
-                status.value = "success";
+                status.value = "#a5d088";
                 break;
             case 2:
-                status.value = "warn";
+                status.value = "#ee9f76";
                 break;
             case 3:
-                status.value = "error";
+                status.value = "#ff0000";
                 break;
         }
     },
@@ -30,9 +30,10 @@ watch(
 <template>
     <div class="frpcStatus">
         <div class="status">
-            <div class="sign" :class="status"></div>
+            <PhLightningA :size="22" :color="status" weight="fill" />
+            <!-- <div class="sign" :class="status"></div>
             <p>frpc</p>
-            <p>{{ statusStore.frpcStatus == 0 ? "未运行" : "运行中" }}</p>
+            <p>{{ statusStore.frpcStatus == 0 ? "未运行" : "运行中" }}</p> -->
         </div>
     </div>
 </template>
@@ -41,24 +42,25 @@ watch(
 @use "../../assets/css/main.scss" as *;
 
 .frpcStatus {
+    width: 100%;
+    height: 100%;
     display: flex;
     justify-content: center;
     color: #333333d1;
     border-top: 1px solid #9999992c;
-    height: 4rem;
 
     .status {
         display: flex;
         align-items: center;
         height: fit-content;
         margin-top: 1.4rem;
-        .sign {
-            width: 10px;
-            height: 10px;
-            background-color: rgb(27, 196, 27);
-            border-radius: 10px;
-            margin-right: 0.6rem;
-        }
+        // .sign {
+        //     width: 10px;
+        //     height: 10px;
+        //     background-color: rgb(27, 196, 27);
+        //     border-radius: 10px;
+        //     margin-right: 0.6rem;
+        // }
         .noWork {
             background-color: #ccc;
         }

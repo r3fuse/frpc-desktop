@@ -16,19 +16,17 @@ async function jumpIssues() {
             <div class="mid">
                 <img src="../assets/line.png" alt="logo" width="100px" />
                 <h2>Frpc Desktop</h2>
-                <p>
-                    轻量级Frp跨平台桌面客户端，可视化配置，轻松地将内网服务穿透到公网
-                </p>
+                <p>轻量级Frp跨平台桌面客户端，可视化配置，轻松地将内网服务穿透到公网</p>
                 <p>轻量/可视化配置/免费开源</p>
                 <div class="link">
-                    <button class="github btn" @click="jumpGithub()">
-                        <img src="../assets/github.png" alt="" />
-                        <span>Github</span>
-                    </button>
-                    <button class="issues btn" @click="jumpIssues()">
-                        <span>?</span>
-                        <span>问题反馈</span>
-                    </button>
+                    <el-button type="primary" color="#a0a0a0" @click="jumpGithub()">
+                        <PhGithubLogo :size="16" weight="duotone" />
+                        Github
+                    </el-button>
+                    <el-button type="primary" color="#eb886071" @click="jumpIssues()">
+                        <PhQuestion :size="16" weight="duotone" />
+                        问题反馈
+                    </el-button>
                 </div>
             </div>
         </div>
@@ -94,12 +92,6 @@ async function jumpIssues() {
                     color: rgb(221, 52, 109);
                     background-color: #eb886071;
                     border: 1px solid #e4633c;
-                }
-
-                &.github {
-                    background-color: rgb(160, 160, 160);
-                    color: white;
-                    border: 1px solid #1f1f1e;
                 }
             }
         }

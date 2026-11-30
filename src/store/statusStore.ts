@@ -4,6 +4,8 @@ import { WorkStatus } from "@/types/statue";
 
 export const useStatusStore = defineStore("status", () => {
     const logs = ref<string[]>([]);
+    const errorLogs = ref<string[]>([]);
+    const warningLogs = ref<string[]>([]);
     const frpcStatus = ref<WorkStatus>(WorkStatus.noWork);
     const isWork = ref<boolean>(false);
     const keepBottom = ref<boolean>(false);
@@ -11,6 +13,14 @@ export const useStatusStore = defineStore("status", () => {
 
     function getLogs(): string[] {
         return logs.value;
+    }
+
+    function getWarningLogs(): string[] {
+        return warningLogs.value;
+    }
+
+    function getErrorLogs(): string[] {
+        return errorLogs.value;
     }
 
     function addLogs(data: string) {
@@ -22,9 +32,11 @@ export const useStatusStore = defineStore("status", () => {
         }
         logs.value.push(data);
         if (data.includes("[W]")) {
+            warningLogs.value.push(data);
             changeFRPStatus(WorkStatus.warn);
         }
         if (data.includes("[E]") || data.includes("server failed")) {
+            errorLogs.value.push(data);
             changeFRPStatus(WorkStatus.error);
         }
     }
@@ -57,8 +69,12 @@ export const useStatusStore = defineStore("status", () => {
 
     return {
         logs,
+        errorLogs,
+        warningLogs,
         startTime,
         getLogs,
+        getWarningLogs,
+        getErrorLogs,
         addLogs,
         clearLogs,
         getProcessStatue,

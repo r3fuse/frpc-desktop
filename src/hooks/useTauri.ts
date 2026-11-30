@@ -3,10 +3,12 @@ import { Config, Proxies } from "../types/type";
 import { Event, listen, UnlistenFn } from "@tauri-apps/api/event";
 
 /**获得后端日志*/
-export async function frpLogsListener(
-    cb: (e: Event<string>) => void,
-): Promise<UnlistenFn> {
+export async function frpLogsListener(cb: (e: Event<string>) => void): Promise<UnlistenFn> {
     return listen("frp-log", cb);
+}
+
+export async function frpLogsListenerByFileLog(): Promise<string> {
+    return await invoke("frp_log");
 }
 
 /**获取后端读取的配置文件*/
@@ -62,4 +64,30 @@ export async function changeServerConfig(config: Config) {
             transport: { ...config?.transport },
         },
     });
+}
+
+//打开数据文件夹
+export async function openDataDir() {
+    console.log("openDataDir");
+    await invoke("open_data_dir");
+}
+
+export async function checkAppAutoConnectIsEnanled(): Promise<boolean> {
+    return await invoke("check_app_auto_connect_is_enabled");
+}
+
+export async function switchAutoConnect() {
+    return await invoke("switch_auto_connect");
+}
+
+export async function takeAppBaseDirectory() {
+    return await invoke("app_base_directory");
+}
+
+export async function checkHideWhenWindowCloseIsEnabled(): Promise<boolean> {
+    return await invoke("check_hide_when_window_close_is_enabled");
+}
+
+export async function switchHideWhenWindowClose(): Promise<boolean> {
+    return await invoke("switch_hide_when_window_close");
 }

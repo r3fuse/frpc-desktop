@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useStatusStore } from "@/store/statusStore";
-// defineOptions({
-//     name: "alive",
-// });
+
 const statusStore = useStatusStore();
 const terminal = ref<HTMLElement>();
 const rightMenuShow = ref<boolean>(false);
@@ -14,10 +12,16 @@ function goTop() {
         logElement.scrollTop = 0;
     }
 }
-const buttom = useTemplateRef("bottom");
+const log = useTemplateRef<HTMLDivElement>("log");
 async function goBottom() {
     await nextTick();
-    buttom.value!.scrollIntoView({ block: "end", behavior: "smooth" });
+    // buttom.value?.scrollIntoView({ block: "end", behavior: "smooth" });
+    if (log.value) {
+        log.value.scrollTo({
+            top: log.value.scrollHeight,
+            behavior: "smooth",
+        });
+    }
 }
 
 function InfoType(data: string) {
@@ -26,7 +30,7 @@ function InfoType(data: string) {
     if (data.includes("[E]") || data.includes("failed")) return "error";
 }
 onMounted(() => {
-    goBottom();
+    // goBottom();
     const rightMenuDiv = document.querySelector<HTMLElement>(".rightMenu");
     const menuWidth = rightMenuDiv!.getBoundingClientRect().width;
     const menuHeight = rightMenuDiv!.getBoundingClientRect().height;
@@ -47,20 +51,21 @@ onMounted(() => {
     });
 });
 
-watch(statusStore.logs, () => {
-    if (statusStore.keepBottom) {
-        goBottom();
-    }
-});
+watch(
+    () => statusStore.logs.length,
+    () => {
+        if (statusStore.keepBottom) {
+            goBottom();
+        }
+    },
+);
 </script>
 
 <template>
     <div class="terminal" ref="terminal">
         <div class="rightMenu" v-show="rightMenuShow">
             <ul>
-                <li @click="(statusStore.clearLogs(), (rightMenuShow = false))">
-                    Clear Log
-                </li>
+                <li @click="(statusStore.clearLogs(), (rightMenuShow = false))">Clear Log</li>
             </ul>
         </div>
         <div class="title">
@@ -73,16 +78,12 @@ watch(statusStore.logs, () => {
                 <span @click="goBottom">底部</span>
             </div>
         </div>
-        <div class="log">
+        <div class="log" ref="log">
             <ul>
-                <li
-                    v-for="line in statusStore.logs"
-                    :key="line"
-                    :class="InfoType(line)"
-                >
+                <li v-for="line in statusStore.logs" :key="line" :class="InfoType(line)">
                     <p>{{ line }}</p>
                 </li>
-                <p class="bottomBox" ref="bottom">&nbsp;</p>
+                <!-- <p class="bottomBox" ref="bottom">&nbsp;</p> -->
             </ul>
             <!-- <p id="bottom"></p> -->
         </div>
@@ -117,6 +118,7 @@ a {
         border-radius: 4px;
         overflow: hidden;
         padding: 4px 0;
+        z-index: 50;
 
         ul {
             margin: 0;
@@ -170,11 +172,10 @@ a {
         font-family: consolas;
         padding: 0.5rem;
 
-
         ul {
             margin: 0;
             padding-right: 0;
-            padding-left: 1rem;
+            padding-left: 2rem;
 
             li {
                 p {

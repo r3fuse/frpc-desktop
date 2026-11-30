@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, useTemplateRef, watch } from "vue";
+import { ref, useTemplateRef, watch, computed } from "vue";
 import { Proxies, ProxyOperation } from "@/types/type";
 import { updateProxyChain, addProxyChain } from "@/hooks/chains";
 import { notification } from "@/utils/notification";
+import { DialogTransition } from "element-plus";
 
 const model = defineModel<{
     proxy: Proxies;
@@ -16,7 +17,19 @@ const defaultForm: Proxies = {
     enabled: true,
 };
 const form = ref<Proxies>({ ...defaultForm });
-
+const currentAnimation = ref("bounce");
+const isObjectConfig = ref(false);
+const transitionConfig = computed<DialogTransition>(() => {
+    if (isObjectConfig.value) {
+        return {
+            name: "dialog-custom-object",
+            appear: true,
+            mode: "out-in",
+            duration: 500,
+        };
+    }
+    return `dialog-${currentAnimation.value}`;
+});
 const myDialog = useTemplateRef<HTMLDialogElement>("myDialog");
 
 function updateProxy(name: string, newProxy: Proxies) {
@@ -66,30 +79,24 @@ watch(
 </script>
 
 <template>
-    <Teleport to="body">
-        <dialog ref="myDialog" class="myDialog">
-            <div class="title">
-                <h2>
-                    {{
-                        model?.operation == ProxyOperation.Edit
-                            ? "编辑配置"
-                            : "添加配置"
-                    }}
-                </h2>
-                <span class="closeDialog" @click="model!.isShowDialog = false">
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="1em"
-                        height="1em"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            fill="currentColor"
-                            d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12z"
-                        />
-                    </svg>
-                </span>
+    <el-dialog
+        v-model="model!.isShowDialog"
+        class="custom-transition-dialog"
+        :title="`${model!.operation == 0 ? '添加' : '修改'}代理`"
+        width="50%"
+        :transition="transitionConfig"
+    >
+        <template #header="{ titleId, titleClass }">
+            <div
+                class="dialog_header"
+                style="position: -webkit-sticky; position: sticky; top: 10px"
+            >
+                <h4 :id="titleId" :class="titleClass" style="margin: 0">
+                    {{ model!.operation == 0 ? "添加" : "编辑" }}代理
+                </h4>
             </div>
+        </template>
+        <el-scrollbar height="50vh">
             <div class="main">
                 <h3>基础配置</h3>
                 <p>代理名称：</p>
@@ -97,12 +104,7 @@ watch(
                 <p>内网地址：</p>
                 <input type="text" v-model="form.localIp" />
                 <p>内网端口：</p>
-                <input
-                    type="number"
-                    max="65536"
-                    min="1"
-                    v-model.number="form.localPort"
-                />
+                <input type="number" max="65536" min="1" v-model.number="form.localPort" />
                 <p>代理类型：</p>
                 <select v-model="form.type">
                     <option value="tcp">TCP</option>
@@ -133,106 +135,70 @@ watch(
                     </button>
                 </div>
             </div>
-            <div class="bottom">
-                <button
-                    @click="
-                        model?.operation == ProxyOperation.Add
-                            ? saveProxy(form)
-                            : updateProxy(model!.proxy.name, form)
-                    "
-                >
-                    {{
-                        model?.operation == ProxyOperation.Add ? "添加" : "保存"
-                    }}
-                </button>
-            </div>
-        </dialog>
-    </Teleport>
+        </el-scrollbar>
+        <template #footer>
+            <el-button @click="model!.isShowDialog = false">取消</el-button>
+            <el-button
+                type="primary"
+                @click="
+                    (model?.operation == ProxyOperation.Add
+                        ? saveProxy(form)
+                        : updateProxy(model!.proxy.name, form),
+                    (model!.isShowDialog = false))
+                "
+            >
+                {{ model!.operation == 0 ? "保存" : "修改" }}
+            </el-button>
+        </template>
+    </el-dialog>
 </template>
 
 <style lang="scss" scoped>
-.myDialog {
-    position: fixed;
-    top: 0;
-    z-index: 9;
-    width: 36%;
-    height: 72%;
-    border: 0;
-    border-radius: 10px;
-    box-shadow: 0px 0px 4px 1px #ccc;
-    -webkit-user-select: none;
-    user-select: none;
+.main {
+    padding: 0 1rem;
+    overflow: hidden;
+    overflow-y: auto;
+    box-sizing: border-box;
 
-    .title {
-        display: flex;
-        justify-content: space-between;
-        border-bottom: 2px solid black;
-        h2 {
-            margin-bottom: 0.6rem;
-        }
-        span {
-            cursor: pointer;
-        }
-        .closeDialog {
-            display: flex;
-            width: fit-content;
-            height: fit-content;
-            padding: 0.2rem;
-
-            &:hover {
-                color: rgb(206, 67, 67);
-                background-color: #ebebeb;
-            }
-        }
+    input {
+        width: 100%;
     }
-    .main {
-        padding: 0 1rem;
+    h3 {
+        margin-bottom: 0;
+    }
+    p {
+        margin: 0;
+        margin-top: 6px;
+    }
+    .high {
+        .switch {
+            width: 50px;
+            height: 26px;
+            padding: 2px;
+            border: none;
+            border-radius: 14px;
+            background: #ccc;
+            cursor: pointer;
 
-        input {
-            width: 100%;
-        }
-        h3 {
-            margin-bottom: 0;
-        }
-        p {
-            margin: 0;
-            margin-top: 6px;
-        }
-        .high {
-            .switch {
-                width: 50px;
-                height: 26px;
-                padding: 2px;
-                border: none;
-                border-radius: 14px;
-                background: #ccc;
-                cursor: pointer;
+            .dot {
+                display: block;
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                background: white;
+
+                transform: translateX(0);
+                transition: transform 200ms ease;
+            }
+
+            &.active {
+                background: #409eff;
 
                 .dot {
-                    display: block;
-                    width: 22px;
-                    height: 22px;
-                    border-radius: 50%;
-                    background: white;
-
-                    transform: translateX(0);
-                    transition: transform 200ms ease;
-                }
-
-                &.active {
-                    background: #409eff;
-
-                    .dot {
-                        transform: translateX(24px);
-                    }
+                    transform: translateX(24px);
                 }
             }
         }
-    }
-
-    .bottom {
-        display: flex;
-        justify-content: right;
     }
 }
 </style>

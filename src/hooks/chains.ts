@@ -6,9 +6,17 @@ import {
     updateProxy,
     addProxy,
     changeServerConfig,
+    startFRP,
 } from "./useTauri";
 import { useConfigStore } from "@/store/configStore";
+import { useStatusStore } from "@/store/statusStore";
 import { type Config, Proxies } from "@/types/type.ts";
+
+export async function startFRPChain() {
+    await startFRP();
+    const statusStore = useStatusStore();
+    statusStore.changeWork();
+}
 
 async function updateConfigStore() {
     const configStore = useConfigStore();
