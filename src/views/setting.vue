@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from "vue";
 import { enable, isEnabled, disable } from "@tauri-apps/plugin-autostart";
-import { openDataDir } from "@/hooks/useTauri";
+import {
+    checkHideWhenWindowCloseIsEnabled,
+    openDataDir,
+    switchAutoConnect,
+    switchHideWhenWindowClose,
+} from "@/hooks/useTauri";
 
 const isAutoStart = ref<boolean>(false);
 const init = ref<boolean>(false);
@@ -22,6 +27,7 @@ watch(isAutoStart, async (newValue) => {
 onMounted(async () => {
     try {
         isAutoStart.value = await isEnabled();
+        hideWhenClose.value = await checkHideWhenWindowCloseIsEnabled();
     } catch (error) {
         console.log(error);
     } finally {
@@ -44,7 +50,9 @@ onMounted(async () => {
                     <div>开机自启：<el-switch v-model="isAutoStart" /></div>
                 </el-col>
                 <el-col :span="6">
-                    <div>自动连接：<el-switch v-model="isAutoConnect" /></div>
+                    <div>
+                        自动连接：<el-switch v-model="isAutoConnect" @change="switchAutoConnect" />
+                    </div>
                 </el-col>
                 <el-col :span="6">
                     <el-button type="primary" @click="openDataDir">
@@ -54,7 +62,7 @@ onMounted(async () => {
                 </el-col>
                 <el-col>
                     <label>关闭时最小化：</label>
-                    <el-switch v-model="hideWhenClose" />
+                    <el-switch v-model="hideWhenClose" @change="switchHideWhenWindowClose" />
                 </el-col>
             </el-row>
         </el-card>

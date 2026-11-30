@@ -1,9 +1,19 @@
 <script setup lang="ts">
+import { checkHideWhenWindowCloseIsEnabled } from "@/hooks/useTauri";
 import { Window } from "@tauri-apps/api/window";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
 const windowName = getCurrentWindow();
 const appWindow = new Window(windowName.label);
+
+async function isClose() {
+    const isHide = await checkHideWhenWindowCloseIsEnabled();
+    if (isHide) {
+        appWindow.hide();
+    } else {
+        appWindow.close();
+    }
+}
 </script>
 
 <template>
@@ -20,7 +30,7 @@ const appWindow = new Window(windowName.label);
             >
                 <PhFrameCorners :size="16" />
             </div>
-            <div class="titlebar-button" id="titlebar-close" @click="appWindow.hide">
+            <div class="titlebar-button" id="titlebar-close" @click="isClose">
                 <PhX :size="16" />
             </div>
         </div>

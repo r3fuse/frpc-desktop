@@ -66,7 +66,10 @@ impl AppConfigStore {
     pub fn switch_hide_when_window_close(&mut self) -> Result<bool> {
         self.data.hide_when_window_close = !self.data.hide_when_window_close;
         match self.save() {
-            Ok(_) => Ok(true),
+            Ok(_) => {
+                self.save();
+                Ok(true)
+            }
             Err(e) => {
                 self.data.hide_when_window_close = !self.data.hide_when_window_close;
                 Err(e.into())
