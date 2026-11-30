@@ -1,3 +1,9 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+use tauri::menu::MenuBuilder;
+use tauri::tray::MouseButton;
+use tauri::tray::MouseButtonState;
+use tauri::tray::TrayIconEvent;
+
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 mod commands;
 mod store;
@@ -8,7 +14,6 @@ use crate::commands::app_command;
 use crate::commands::frp;
 use config_store::ConfigStore;
 use std::sync::Mutex;
-use tauri::menu::MenuBuilder;
 use tauri::Manager;
 use utils::tools::AppState;
 // use sysinfo::{
@@ -53,6 +58,22 @@ pub fn run() {
                 .icon(app.default_window_icon().unwrap().clone())
                 .menu(&menu)
                 .show_menu_on_left_click(false)
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    } = event
+                    {
+                        let app = tray.app_handle();
+
+                        if let Some(window) = app.get_webview_window("main") {
+                            let _ = window.unminimize();
+                            let _ = window.show();
+                            let _ = window.set_focus();
+                        }
+                    }
+                })
                 .build(app)?;
 
             let config = ConfigStore::new().expect("config init error!");

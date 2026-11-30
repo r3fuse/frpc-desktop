@@ -9,6 +9,7 @@
         "preview": "vite preview",
         "tauri": "tauri",
         "go": "WEBKIT_DISABLE_DMABUF_RENDERER=0 tauri dev",
+        "win": "tauri dev",
         "fmt": "oxfmt",
         "fmt:check": "oxfmt --check"
     },
