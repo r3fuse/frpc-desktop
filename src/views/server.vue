@@ -4,7 +4,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { type Config } from "@/types/type.ts";
 import { changeServerConfigChain } from "@/hooks/chains.ts";
 import { useConfigStore } from "@/store/configStore.ts";
-import { AuthMethod } from "@/types";
+import { AuthMethod } from "@/types/type";
 
 // async function getConfig(): Promise<Config> {
 //     return await invoke("get_config");
@@ -50,7 +50,8 @@ const defaultConfig: Config = {
 
 const methodVaildOption = [
     { id: 1, label: "token", value: "token" },
-    { id: 2, label: "无", value: "" },
+    { id: 2, label: "oidc", value: "oidc" },
+    { id: 3, label: "无", value: "" },
     // { id: 3, label: "oidc", value: "oidc" },
 ];
 
@@ -142,7 +143,7 @@ function save_server() {
                             <label for="token">token：</label>
                             <div class="tokenInput">
                                 <el-input
-                                    :disabled="!config.auth!.method"
+                                    :disabled="!(config.auth!.method == 'token')"
                                     v-model="config.auth!.token"
                                     type="password"
                                     show-password

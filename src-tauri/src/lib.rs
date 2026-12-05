@@ -29,6 +29,7 @@ use tauri::tray::TrayIconBuilder;
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_autostart::Builder::new().build())
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let menu = MenuBuilder::new(app)
                 .text("show", "显示主界面")
