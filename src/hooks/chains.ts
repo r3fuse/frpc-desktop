@@ -55,7 +55,9 @@ export async function addProxyChain(proxy: Proxies): Promise<void> {
     await updateConfigStore();
 }
 
-export async function changeServerConfigChain(config: Config) {
+export async function changeServerConfigChain(
+    config: Config | (Omit<Config, "auth"> & { auth: null }),
+) {
     await changeServerConfig(config);
     await updateConfigStore();
 }

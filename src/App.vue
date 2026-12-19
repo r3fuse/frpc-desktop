@@ -5,6 +5,7 @@ import { useStatusStore } from "@/store/statusStore";
 import { checkAppAutoConnectIsEnanled, getConfig } from "@/hooks/useTauri";
 import { frpLogsListener } from "@/hooks/useTauri";
 import { startFRPChain } from "./hooks/chains";
+import { defaultConfig } from "./utils/default";
 
 const configStore = useConfigStore();
 const statusStore = useStatusStore();
@@ -14,8 +15,27 @@ if (import.meta.env.PROD) {
 
 /**初始化configStore仓库 */
 async function init_configstroe(): Promise<void> {
-    const data = await getConfig();
-    configStore.set_config(data);
+    let d = { ...defaultConfig };
+    const configByEnd = await getConfig();
+    d = {
+        ...d,
+        ...deepRemoveNull(configByEnd),
+    };
+    configStore.set_config(d);
+}
+
+function deepRemoveNull<T>(obj: T): T {
+    if (Array.isArray(obj)) {
+        return obj.map(deepRemoveNull) as T;
+    }
+    if (obj && typeof obj === "object") {
+        return Object.fromEntries(
+            Object.entries(obj)
+                .filter(([, v]) => v !== null)
+                .map(([k, v]) => [k, deepRemoveNull(v)]),
+        ) as T;
+    }
+    return obj;
 }
 
 async function init_app() {

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { type Config } from "@/types/type.ts";
+import { AuthClientConfig, FileValueSource, type Config } from "@/types/type.ts";
 import { changeServerConfigChain } from "@/hooks/chains.ts";
 import { useConfigStore } from "@/store/configStore.ts";
-import { AuthMethod } from "@/types/type";
+// import { open } from "@tauri-apps/plugin-dialog";
+import { defaultConfig } from "@/utils/default.ts";
 
 // async function getConfig(): Promise<Config> {
 //     return await invoke("get_config");
@@ -12,47 +13,11 @@ import { AuthMethod } from "@/types/type";
 
 const configStore = useConfigStore();
 
-const config = ref<Config>({
-    serverAddr: "",
-    serverPort: 7000,
-    auth: {
-        method: null,
-        token: "",
-    },
-    transport: {
-        protocol: "tcp",
-        dialServerTimeout: 10,
-        poolCount: 0,
-        tcpMux: true,
-        tcpMuxKeepaliveInterval: 30,
-        heartbeatInterval: 30,
-        heartbeatTimeout: 90,
-    },
-});
-
-const defaultConfig: Config = {
-    serverAddr: "",
-    serverPort: 7000,
-    auth: {
-        method: null,
-        token: "",
-    },
-    transport: {
-        protocol: "tcp",
-        dialServerTimeout: 10,
-        poolCount: 0,
-        tcpMux: true,
-        tcpMuxKeepaliveInterval: 30,
-        heartbeatInterval: 30,
-        heartbeatTimeout: 90,
-    },
-};
+const config = ref<Config>({ ...defaultConfig });
 
 const methodVaildOption = [
     { id: 1, label: "token", value: "token" },
-    { id: 2, label: "oidc", value: "oidc" },
-    { id: 3, label: "无", value: "" },
-    // { id: 3, label: "oidc", value: "oidc" },
+    { id: 3, label: "无", value: "null" },
 ];
 
 const transportProtocolOption = [
@@ -63,22 +28,38 @@ const transportProtocolOption = [
     { id: 5, label: "wss", value: "wss" },
 ];
 
+const auth = ref("null");
+
+// async function selectTLSFile() {
+//     console.log(config.value);
+//     let file = await open({
+//         multiple: false,
+//         directory: false,
+//     });
+//     if (!file) {
+//         return;
+//     }
+//     (config.value.auth.tokenSource as FileValueSource).file.path = file;
+//     console.log(config);
+// }
+
+watch(
+    () => auth.value,
+    (newVal) => {
+        if (newVal == "null") {
+            config.value.auth = null;
+        } else {
+            config.value.auth = {
+                ...(defaultConfig.auth as AuthClientConfig),
+                method: newVal,
+            };
+        }
+    },
+);
+
 onMounted(async () => {
-    const windowName = await getCurrentWindow();
-    //从后端获取config并初始化
-    config.value = configStore.get_config();
-    // config.value = await getConfig();
-    config.value.auth ??= { method: null, token: "" };
-    config.value.transport ??= {
-        protocol: "tcp",
-        dialServerTimeout: 10,
-        poolCount: 0,
-        tcpMux: true,
-        tcpMuxKeepaliveInterval: 30,
-        heartbeatInterval: 30,
-        heartbeatTimeout: 90,
-    };
-    console.log(config.value);
+    const windowName = getCurrentWindow();
+    config.value = { ...configStore.get_config() };
     console.log("appName", windowName.label);
 });
 
@@ -90,8 +71,8 @@ function save_server() {
 
 <template>
     <div class="server">
+        <h2>客户端配置</h2>
         <div class="inner">
-            <h2>客户端配置</h2>
             <!-- <span>配置服务器连接与网络行为</span> -->
             <div class="box">
                 <p>服务器配置</p>
@@ -102,7 +83,7 @@ function save_server() {
                             <el-input
                                 v-model="config.serverAddr"
                                 style="width: 340px"
-                                placeholder="Please input domain or ip address"
+                                placeholder="请输入域名或ip地址"
                                 clearable
                             />
                         </div>
@@ -121,16 +102,7 @@ function save_server() {
                     <div class="line">
                         <div class="method item">
                             <label for="method">验证方式：</label>
-                            <el-select
-                                :model-value="config.auth!.method ?? '无'"
-                                @update:model-value="
-                                    (value: AuthMethod) => {
-                                        config.auth!.method = value || null;
-                                    }
-                                "
-                                placeholder="Select"
-                                style="width: 340px"
-                            >
+                            <el-select v-model="auth" placeholder="无" style="max-width: 340px">
                                 <el-option
                                     v-for="item in methodVaildOption"
                                     :key="item.id"
@@ -139,24 +111,39 @@ function save_server() {
                                 />
                             </el-select>
                         </div>
-                        <div class="token item">
+                        <div class="token item" v-if="config.auth?.method == 'token'">
                             <label for="token">token：</label>
                             <div class="tokenInput">
                                 <el-input
-                                    :disabled="!(config.auth!.method == 'token')"
-                                    v-model="config.auth!.token"
+                                    style="max-width: 340px"
+                                    :disabled="!(config.auth.method == 'token')"
+                                    v-model="config.auth.token"
                                     type="password"
                                     show-password
-                                    style="width: 340px"
-                                    placeholder="Please input token"
+                                    placeholder="请输入token"
                                     clearable
                                 />
                             </div>
                         </div>
                     </div>
+                    <div class="line">
+                        <div class="natHoleStunServer item">
+                            <label for="natHoleStunServer">stun 服务器地址:</label>
+                            <div class="tokenInput">
+                                <el-input
+                                    v-model="config.natHoleStunServer"
+                                    type="text"
+                                    style="width: 340px"
+                                    placeholder="请输入stun地址"
+                                    clearable
+                                />
+                            </div>
+                        </div>
+                        <!-- <el-button type="primary" @click="selectTLSFile">选择文件</el-button> -->
+                    </div>
                 </div>
             </div>
-            <div class="box">
+            <div class="box" v-if="config.transport">
                 <p>网络层配置</p>
                 <div class="config">
                     <div class="line">
@@ -262,16 +249,21 @@ input {
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    background-color: #fafcff;
+
+    h2 {
+        margin: 0;
+        padding: 1rem 2rem;
+        backdrop-filter: blur(2px);
+        color: #303133;
+        // border-bottom: 1px solid #ddd;
+    }
 
     .inner {
         overflow: hidden;
         overflow-y: scroll;
-        padding: 2rem 0rem;
-    }
-
-    h2 {
-        margin-left: 2rem;
-        margin-bottom: 0;
+        padding: 0rem 0rem 2rem 0;
+        flex: 1;
     }
 
     .box {
@@ -330,9 +322,9 @@ input {
                 align-items: center;
                 justify-content: left;
 
-                .item {
-                    width: 50%;
-                }
+                // .item {
+                //     width: 50%;
+                // }
                 .tcpMux.item {
                     display: flex;
                     flex-direction: row;
@@ -394,6 +386,7 @@ input {
         position: sticky;
         bottom: 0;
         height: 3rem;
+        max-height: 3rem;
         display: flex;
         justify-content: end;
         align-items: center;
