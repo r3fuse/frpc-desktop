@@ -111,6 +111,10 @@ watch(
                     <option value="udp">UDP</option>
                     <option value="http">HTTP</option>
                     <option value="https">HTTPS</option>
+                    <option value="tcpmux">TCPMUX</option>
+                    <option value="stcp">STCP</option>
+                    <option value="sudp">SUCP</option>
+                    <option value="xtcp">XTCP</option>
                 </select>
                 <div>
                     <h3>远程配置</h3>
