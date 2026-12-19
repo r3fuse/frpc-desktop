@@ -27,15 +27,21 @@ pub struct Proxies {
     pub local_port: Option<u16>,
     pub remote_port: Option<u16>,
 }
-#[derive(Debug, Serialize, Deserialize, Default, Clone)]
+#[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct Config {
     pub server_addr: String,
     pub server_port: u16,
+    #[serde(default = "default_nat_hole_stun_server")]
+    pub nat_hole_stun_server: Option<String>,
     pub auth: Option<AuthClientConfig>,
     pub proxies: Option<Vec<Proxies>>,
     pub transport: Option<ClientTransportConfig>,
     pub log: Option<LogConfig>,
+}
+
+fn default_nat_hole_stun_server() -> Option<String> {
+    Some(String::from("stun.easyvoip.com:3478"))
 }
 
 #[derive(Debug, Serialize, Deserialize, Default, Clone)]
@@ -73,6 +79,10 @@ pub enum ProxyType {
     Udp,
     Http,
     Https,
+    Tcpmux,
+    Stcp,
+    Sudp,
+    Xtcp,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -234,4 +244,40 @@ fn default_enable() -> bool {
 
 fn default_disable_custom_t_l_s_frist_byte() -> bool {
     true
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Self {
+            server_addr: String::from(""),
+            server_port: 7000,
+            nat_hole_stun_server: Some("stun.easyvoip.com:3478".to_string()),
+            auth: Some(AuthClientConfig {
+                method: None,
+                additional_scopes: None,
+                token: None,
+                token_source: None,
+                oidc: None,
+            }),
+            proxies: None,
+            transport: Some(ClientTransportConfig {
+                protocol: Some(Protocol::Tcp),
+                dial_server_timeout: Some(10),
+                dial_server_keepalive: Some(30),
+                connect_server_local_i_p: None,
+                pool_count: Some(10),
+                tcp_mux: Some(true),
+                tcp_mux_keepalive_interval: Some(30),
+                quic: Some(QUICOptions {
+                    keep_alive_period: Some(30),
+                    max_idle_timeout: Some(30),
+                    max_incoming_streams: Some(1000),
+                }),
+                heartbeat_interval: Some(30),
+                heartbeat_timeout: Some(30),
+                tls: None,
+            }),
+            log: None,
+        }
+    }
 }
