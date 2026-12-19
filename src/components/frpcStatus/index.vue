@@ -4,23 +4,23 @@ import { useStatusStore } from "@/store/statusStore";
 
 const statusStore = useStatusStore();
 
-const status = ref("#ccc");
+const status = ref("#909399");
 
 watch(
     () => statusStore.frpcStatus,
     () => {
         switch (statusStore.frpcStatus) {
             case 0:
-                status.value = "#ccc";
+                status.value = "#909399";
                 break;
             case 1:
-                status.value = "#a5d088";
+                status.value = "#67C23A";
                 break;
             case 2:
-                status.value = "#ee9f76";
+                status.value = "#E6A23C";
                 break;
             case 3:
-                status.value = "#ff0000";
+                status.value = "#F56C6C";
                 break;
         }
     },
