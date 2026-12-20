@@ -22,6 +22,7 @@ async function init_configstroe(): Promise<void> {
         ...deepRemoveNull(configByEnd),
     };
     configStore.set_config(d);
+    console.log(d);
 }
 
 function deepRemoveNull<T>(obj: T): T {

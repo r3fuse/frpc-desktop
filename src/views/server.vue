@@ -28,7 +28,7 @@ const transportProtocolOption = [
     { id: 5, label: "wss", value: "wss" },
 ];
 
-const auth = ref("null");
+const authMethod = ref("null");
 
 // async function selectTLSFile() {
 //     console.log(config.value);
@@ -44,7 +44,7 @@ const auth = ref("null");
 // }
 
 watch(
-    () => auth.value,
+    () => authMethod.value,
     (newVal) => {
         if (newVal == "null") {
             config.value.auth = null;
@@ -52,6 +52,7 @@ watch(
             config.value.auth = {
                 ...(defaultConfig.auth as AuthClientConfig),
                 method: newVal,
+                token: configStore.get_config().auth?.token ?? "",
             };
         }
     },
@@ -61,6 +62,10 @@ onMounted(async () => {
     const windowName = getCurrentWindow();
     config.value = { ...configStore.get_config() };
     console.log("appName", windowName.label);
+    console.log(configStore.get_config().auth);
+    authMethod.value = configStore.get_config().auth?.method
+        ? configStore.get_config().auth!.method
+        : "null";
 });
 
 //保存服务器设置
@@ -102,7 +107,11 @@ function save_server() {
                     <div class="line">
                         <div class="method item">
                             <label for="method">验证方式：</label>
-                            <el-select v-model="auth" placeholder="无" style="max-width: 340px">
+                            <el-select
+                                v-model="authMethod"
+                                placeholder="无"
+                                style="max-width: 340px"
+                            >
                                 <el-option
                                     v-for="item in methodVaildOption"
                                     :key="item.id"
