@@ -15,6 +15,9 @@ const defaultForm: Proxies = {
     name: "",
     type: "tcp",
     enabled: true,
+    localIp: "",
+    localPort: 80,
+    remotePort: 80,
 };
 const form = ref<Proxies>({ ...defaultForm });
 const currentAnimation = ref("bounce");

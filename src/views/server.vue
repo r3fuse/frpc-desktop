@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from "vue";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { AuthClientConfig, FileValueSource, type Config } from "@/types/type.ts";
+import { AuthClientConfig, type Config } from "@/types/type.ts";
 import { changeServerConfigChain } from "@/hooks/chains.ts";
 import { useConfigStore } from "@/store/configStore.ts";
 // import { open } from "@tauri-apps/plugin-dialog";
