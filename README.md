@@ -1,16 +1,36 @@
 <div align="center">
-  <img width="256" height="256" alt="line" src="https://github.com/user-attachments/assets/4a749fc7-bc34-4c72-9ccf-37220d3ae373" />
+  <img width="128" height="128" alt="line" src="src/assets/line.png" />
   <h2 align="center">frpc-desktop</h2>
   <p>轻量级Frp跨平台桌面客户端</p>
   <p>可视化配置，轻松地将内网服务穿透到公网</p>
   <br/>
 </div>
 
-## 界面 
-<img width="1285" height="805" alt="image" src="https://github.com/user-attachments/assets/24814610-1b41-40c9-8b34-7e828826cfad" />
-<img width="1283" height="804" alt="image" src="https://github.com/user-attachments/assets/096b35da-e66f-4e1f-93a1-64c6de41fded" />
-<img width="1287" height="805" alt="image" src="https://github.com/user-attachments/assets/1877521d-8698-4636-8e65-d735cab63c59" />
+## 下载
 
-<img width="420" height="470" alt="image" src="https://github.com/user-attachments/assets/dfbe4293-15de-415f-b2d8-2fbcffc1214d" />
+前往 [Releases](https://github.com/r3fuse/frpc-desktop/releases) 下载最新软件包：
 
+| 平台    | 软件包                      |
+| ------- | --------------------------- |
+| Windows | `.exe` 和 `.msi` 安装包;    |
+| Linux   | `.AppImage`, `.deb`, `.rpm` |
 
+## 开发
+
+环境~~要求~~:node v24.22.3、npm 11.19.1、rust工具链(rustc and cargo 1.100.1)
+(🤔此环境仅为我开发时环境)
+
+```
+npm ci #清除并安装npm依赖
+npm run go #Linux平台下以开发模式运行
+npm run win #Windows平台下以开发模式运行
+npm run tauri build #为当前平台构建安装包
+```
+
+## 界面
+
+<img width="1280"  alt="image" src="screenshots/home.png" />
+<img width="1280"  alt="image" src="screenshots/proxiesList.png" />
+<img width="1280"  alt="image" src="screenshots/frpcSetting.png" />
+<img width="1280"  alt="image" src="screenshots/appSetting.png" />
+<img width="1280"  alt="image" src="screenshots/about.png" />
