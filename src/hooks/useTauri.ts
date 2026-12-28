@@ -55,7 +55,7 @@ export async function addProxy(proxy: Proxies): Promise<void> {
 }
 
 //更改服务器配置
-export async function changeServerConfig(config: Config) {
+export async function changeServerConfig(config: Config | (Omit<Config, "auth"> & { auth: null })) {
     return invoke("change_server", {
         newConfig: {
             serverAddr: config.serverAddr,

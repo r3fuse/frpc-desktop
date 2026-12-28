@@ -42,7 +42,6 @@ async function jumpIssues() {
     background-color: #eeeeee;
     overflow: hidden;
     box-sizing: border-box;
-    padding: 1rem;
 
     h2 {
         margin-top: 10px;

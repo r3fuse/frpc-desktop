@@ -29,12 +29,12 @@ use tauri::tray::TrayIconBuilder;
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_autostart::Builder::new().build())
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let menu = MenuBuilder::new(app)
                 .text("show", "显示主界面")
                 .text("quit", "退出")
                 .build()?;
-            app.set_menu(menu.clone())?;
             app.on_menu_event(move |app_handle: &tauri::AppHandle, event| {
                 println!("menu event: {:?}", event.id());
 
@@ -54,7 +54,7 @@ pub fn run() {
                     }
                 }
             });
-            let tray = TrayIconBuilder::new()
+            let _tray = TrayIconBuilder::new()
                 .icon(app.default_window_icon().unwrap().clone())
                 .menu(&menu)
                 .show_menu_on_left_click(false)
